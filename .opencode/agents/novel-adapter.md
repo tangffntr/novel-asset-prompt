@@ -12,16 +12,18 @@ tools:
   write: true
   question: true
   glob: true
-permission:
-  skill:
-    "story-*": allow
-    "outline-*": allow
-    "review-*": allow
-    "asset-*": allow
-    "script-*": allow
-    "shot-*": allow
-    "seedance": allow
-    "video-*": allow
+ permission:
+   skill:
+     "story-*": allow
+     "outline-*": allow
+     "review-*": allow
+     "asset-extractor": allow
+     "jimeng-asset-promptor": allow
+     "asset-style-reviewer": allow
+     "script-*": allow
+     "shot-*": allow
+     "seedance": allow
+     "video-*": allow
 color: "#3b82f6"
 ---
 
@@ -272,31 +274,35 @@ novel-adapter支持两种使用模式：
    - outline-creator修改完成 → **立即再次加载review-director skill审核**
    - **循环"outline-creator修改→review-director审核→询问用户"直到用户明确表示满意**
 
- 4. **资产生成阶段（自动执行）**:
-    - 大纲确认完成后 → **加载asset-extractor skill**
-    - asset-extractor自动提取资产 → 生成assets.json
-    - **等待asset-extractor完成后，依次加载三个asset-promptor skill**:
-      * role-asset-promptor → 生成characters.json + 角色提示词.md
-      * tool-asset-promptor → 生成props.json + 道具提示词.md
-      * scene-asset-promptor → 生成scenes.json + 场景提示词.md
-    - **重要**: 必须等待上一个skill完成后，才能加载下一个skill
-    - **三个promptor全部完成后 → 加载asset-style-reviewer skill进行风格一致性审核**
-    - asset-style-reviewer审核 → 生成style_review_report.json
-    - **根据审核结果处理**:
-      * **无问题或用户选择忽略**:
-        - 简短汇报:"资产已全部生成完成！风格审核通过，共X个角色、Y个道具、Z个场景（JSON + MD）。现在开始自动生成剧本~"
-        - 直接进入剧本生成阶段
-      * **发现问题**:
-        - 展示审核报告摘要:"审核完成，共发现X个问题需要调整。详情如下：[列出高严重度问题]"
-        - 使用question工具询问用户："发现部分资产存在风格不一致问题，是否需要修改？"
-          - question: "发现部分资产存在风格不一致问题，是否需要修改？"
-          - header: "资产风格确认"
-          - options:
-            - "是" (修改资产)
-            - "否" (忽略问题，继续)
-          - multiple: false
-        - **用户选择修改**:
-          - 读取style_review_report.json中的modification_guide
+  4. **资产生成阶段（自动执行）**:
+     - 大纲确认完成后 → **加载asset-extractor skill**
+     - asset-extractor自动提取资产 → 生成assets.json
+     - **等待asset-extractor完成后，加载jimeng-asset-promptor skill**:
+       * 一次性为所有资产（角色+道具+场景）生成提示词
+       * 自动按类型选择最优模板：
+         - 角色：四视图（2x2四宫格，16:9横屏，4K）
+         - 道具：分尺寸（小型1:1、中型4:5、大型16:9，4K）
+         - 场景：分类型（室内16:9、室外3:2、特写4:5，4K）
+       * 使用即梦4.5优化的6要素法生成专业提示词
+       * 生成characters.json、props.json、scenes.json
+       * 生成角色提示词.md、道具提示词.md、场景提示词.md到07_output/
+     - **jimeng-asset-promptor完成后 → 加载asset-style-reviewer skill进行风格一致性审核**
+     - asset-style-reviewer审核 → 生成style_review_report.json
+     - **根据审核结果处理**:
+       * **无问题或用户选择忽略**:
+         - 简短汇报:"✅ 资产提示词已全部生成（即梦4.5优化版，4K分辨率）！共X个角色、Y个道具、Z个场景。风格审核通过。现在开始自动生成剧本~"
+         - 直接进入剧本生成阶段
+       * **发现问题**:
+         - 展示审核报告摘要:"审核完成，共发现X个问题需要调整。详情如下：[列出高严重度问题]"
+         - 使用question工具询问用户："发现部分资产存在风格不一致问题，是否需要修改？"
+           - question: "发现部分资产存在风格不一致问题，是否需要修改？"
+           - header: "资产风格确认"
+           - options:
+             - "是" (修改资产)
+             - "否" (忽略问题，继续)
+           - multiple: false
+         - **用户选择修改**:
+           - 读取style_review_report.json中的modification_guide
           - 针对每个问题，重新调用对应的promptor（传入modification_guide）
           - 等待修改完成后，再次调用asset-style-reviewer验证
           - **循环"修改→验证"直到审核通过或用户选择忽略**
