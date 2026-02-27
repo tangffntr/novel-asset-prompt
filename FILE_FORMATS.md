@@ -49,6 +49,8 @@
 ```json
 {
   "name": "穿越之嫡女",
+  "version": "2.0.0",
+  "skills_version": "2.0.0",
   "type": "言情",
   "art_style": "古代玄幻",
   "media_type": "真人剧",
@@ -67,10 +69,12 @@
 
 **字段说明**：
 - `name`: 项目名称（小说名）
+- `version`: 项目元数据版本（用于迁移兼容）
+- `skills_version`: 使用的 skill 版本（用于回滚）
 - `type`: 小说类型（玄幻/科幻/言情/武侠/都市/历史/悬疑/恐怖/同人/其他）
 - `art_style`: 时代画风（古代/古代玄幻/古代武侠/现代/现代都市/未来/奇幻）
-- `media_type`: 表现形式（真人剧/漫剧/动画(2D/3D)/水墨动画/游戏CG/AI数字人）
-- `style_keywords`: 风格关键词（根据art_style+media_type自动生成）
+- `media_type`: 表现形式（真人剧/漫剧/动画 (2D/3D)/水墨动画/游戏 CG/AI 数字人）
+- `style_keywords`: 风格关键词（根据 art_style+media_type 自动生成）
 - `aspect_ratio`: 影片比例（9:16/16:9/1:1/4:3/21:9）
 - `description`: 项目简介（50-200字）
 - `created_at`: 项目创建时间（ISO 8601格式）

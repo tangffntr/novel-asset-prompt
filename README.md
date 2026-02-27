@@ -14,31 +14,49 @@
 
 ## 🏗️ 架构设计
 
-### 主Agents（2个）
-- **novel-adapter** - 小说适配器：负责小说→大纲→资产的完整流程
-- **script-visualizer** - 剧本可视化器：负责剧本→分镜→图片的可视化流程
+### 主 Agents（2 个）
+- **novel-adapter** - 小说适配器：负责小说→故事线→大纲→资产→剧本→分镜的完整流程
+- **script-visualizer** - 剧本可视化器：负责分镜→视频提示词的可视化流程
 
-### Skills（11个）
+### Skills（9 个，扁平目录结构）
 
-#### 核心角色Skills（5个）
-1. **story-narrator** - 故事叙述者：分析小说，生成故事线
-2. **outline-creator** - 大纲创作者：生成多集大纲
-3. **review-director** - 审核导演：审核故事线和大纲
-4. **segment-divider** - 片段划分师：划分剧本片段
-5. **shot-designer** - 分镜设计师：设计分镜和提示词
+#### 核心创作 Skills（5 个）
+1. **story-narrator** - 故事叙述者：分析小说，生成故事线（起承转合结构）
+2. **outline-creator** - 大纲创作者：生成多集大纲（包含章节划分、冲突设计）
+3. **review-director** - 审核导演：审核故事线和大纲（识别逻辑漏洞、评估节奏）
+4. **script-generator** - 剧本生成器：生成剧本数据（包含场景、对话、动作）
+5. **shot-designer** - 分镜师：将剧本转换为时间戳分镜（自动计算镜头数量）
 
-#### 工具型Skills（6个）
-6. **asset-extractor** - 资产去重整理器：收集、去重、规范化资产
-7. **role-asset-promptor** - 角色资产提示词生成器
-8. **tool-asset-promptor** - 道具资产提示词生成器
-9. **scene-asset-promptor** - 场景资产提示词生成器
-10. **script-generator** - 剧本生成器
-11. **video-promptor** - 视频提示词生成器（预留）
+#### 资产相关 Skills（3 个）
+6. **asset-extractor** - 资产去重整理器：从大纲提取资产（角色/道具/场景）
+7. **asset-style-reviewer** - 风格审核员：审核资产风格一致性（检测时代冲突）
+8. **jimeng-asset-promptor** - 即梦提示词生成器：生成资产提示词（支持即梦 4.5，二维交叉风格系统）
 
-## 📁 目录结构
+#### 视频生成 Skills（1 个）
+9. **seedance** - Seedance 提示词生成器：生成视频提示词（支持即梦 Seedance 2.0 平台）
 
-### OpenCode配置目录
+### 目录结构说明
+
+**OpenCode 配置目录**（扁平结构）：
 ```
+.opencode/
+├── agents/                          # Agent 配置
+│   ├── novel-adapter.md            # 小说适配器
+│   └── script-visualizer.md        # 剧本可视化器
+│
+└── skills/                          # Skill 配置（扁平结构）
+    ├── story-narrator/SKILL.md
+    ├── outline-creator/SKILL.md
+    ├── review-director/SKILL.md
+    ├── script-generator/SKILL.md
+    ├── shot-designer/SKILL.md
+    ├── asset-extractor/SKILL.md
+    ├── asset-style-reviewer/SKILL.md
+    ├── jimeng-asset-promptor/SKILL.md
+    └── seedance/SKILL.md
+```
+
+**注意**：由于 OpenCode 的技能路径约束，所有 skill 必须平铺在 `skills/` 目录下，不支持子目录分类。
 .opencode/
 ├── agents/                          # 主Agent配置
 │   ├── novel-adapter.md            # 小说适配器
@@ -64,36 +82,39 @@
 
 ### 项目文件生成结构
 ```
-projects/
-└── {小说名}/                       # 项目命名：只用小说名
-    ├── 00_metadata/
-    │   ├── project.json            # 项目配置
-    │   └── progress.json           # 当前进度
-    │
-    ├── 01_source/                  # 原始输入文件
-    │   ├── novel/                  # 原始小说章节
-    │   └── reference/              # 参考素材（可选）
-    │
-    ├── 02_storyline/
-    │   └── storyline.md            # 故事线（覆盖模式）
-    │
-    ├── 03_outline/
-    │   ├── outline.json            # 完整大纲数据（覆盖）
-    │   └── outline_summary.md      # 人类可读摘要（覆盖）
-    │
-    ├── 04_assets/
-    │   ├── assets.json             # 去重后的资产清单
-    │   ├── characters.json         # 角色资产提示词集合
-    │   ├── props.json              # 道具资产提示词集合
-    │   └── scenes.json             # 场景资产提示词集合
-    │
-    ├── 05_script/
-    │   ├── script.json             # 完整剧本数据
-    │   └── script_readable.md      # 人类可读剧本
-    │
-    └── 06_storyboard/
-        ├── storyboard.json         # 完整分镜数据
-        └── segments/               # 按片段分（可选）
+{项目名}/                           # 项目命名：只用小说名
+├── 00_metadata/
+│   └── project.json            # 项目元数据（包含 art_style、media_type、style_keywords）
+│
+├── 01_source/                  # 原始输入文件
+│   └── novel/                  # 原始小说章节（按章节拆分）
+│
+├── 02_storyline/
+│   └── storyline.md            # 故事线（起承转合结构）
+│
+├── 03_outline/
+│   ├── outline.json            # 完整大纲数据
+│   └── outline_summary.md      # 人类可读摘要
+│
+├── 04_assets/
+│   ├── assets.json             # 去重后的资产清单
+│   ├── characters.json         # 角色资产提示词
+│   ├── props.json              # 道具资产提示词
+│   └── scenes.json             # 场景资产提示词
+│
+├── 05_script/
+│   ├── script.json             # 完整剧本数据
+│   └── script_readable.md      # 人类可读剧本
+│
+├── 06_storyboard/
+│   └── storyboard.json         # 完整分镜数据（带时间戳）
+│
+└── 07_output/
+    ├── 角色提示词.md
+    ├── 道具提示词.md
+    ├── 场景提示词.md
+    ├── 剧本可读.md
+    └── 视频提示词.md
 ```
 
 ### 文件保存规则
@@ -195,7 +216,7 @@ opencode
 
 ## 📝 配置说明
 
-### Agent配置示例
+### Agent 配置示例
 ```yaml
 ---
 description: "小说适配器：负责将小说转换为短剧大纲和资产"
@@ -208,10 +229,15 @@ permission:
   skill:
     "story-*": allow
     "outline-*": allow
+    "review-*": allow
+    "asset-*": allow
+    "script-*": allow
+    "shot-*": allow
+    "seedance": allow
 ---
 ```
 
-### Skill配置示例
+### Skill 配置示例
 ```yaml
 ---
 name: story-narrator
@@ -227,38 +253,40 @@ metadata:
 ## ⚠️ 注意事项
 
 1. **命名规范**：使用小写字母和连字符（如：story-narrator）
-2. **目录结构**：确保SKILL.md文件在正确的目录中
-3. **Frontmatter**：每个Agent和Skill都必须有完整的frontmatter
-4. **权限控制**：Agent通过permission控制skill访问
+2. **目录结构**：由于 OpenCode 的技能路径约束，所有 skill 必须平铺在 `skills/` 目录下
+3. **Frontmatter**：每个 Agent 和 Skill 都必须有完整的 frontmatter
+4. **权限控制**：Agent 通过 permission 控制 skill 访问
+5. **风格系统**：project.json 必须包含 art_style、media_type、style_keywords 字段
 
 ## 🔧 自定义和扩展
 
-### 添加新Skill
-1. 在对应目录创建新文件夹
-2. 创建SKILL.md文件
-3. 添加frontmatter和内容
-4. 在Agent的permission中添加权限
+### 添加新 Skill
+1. 在 `skills/` 目录创建新文件夹（如：`skills/my-new-skill/`）
+2. 创建 SKILL.md 文件
+3. 添加 frontmatter 和内容
+4. 在 Agent 的 permission 中添加权限
 
-### 修改现有Skill
-1. 直接编辑SKILL.md文件
-2. 更新frontmatter或内容
+### 修改现有 Skill
+1. 直接编辑 SKILL.md 文件
+2. 更新 frontmatter 或内容
 3. 保存后自动生效
 
 ## 📚 参考文档
 
-- [OpenCode Agents文档](https://opencode.ai/docs/zh-cn/agents/)
-- [OpenCode Skills文档](https://opencode.ai/docs/zh-cn/skills/)
-- [Toonflow原始架构文档](./AI_AGENTS_DOCUMENT.md)
+- [OpenCode Agents 文档](https://opencode.ai/docs/zh-cn/agents/)
+- [OpenCode Skills 文档](https://opencode.ai/docs/zh-cn/skills/)
+- [ARCHITECTURE.md](./ARCHITECTURE.md) - 架构设计文档
+- [FILE_FORMATS.md](./FILE_FORMATS.md) - 数据格式说明
 
 ## 🎯 后续计划
 
-- [ ] 实现video-promptor功能
-- [ ] 添加更多资产类型支持
-- [ ] 优化资产去重算法
 - [ ] 支持多语言小说分析
+- [ ] 添加更多视频平台支持（可灵、Runway 等）
+- [ ] 优化资产去重算法
+- [ ] 添加自动化测试机制
 
 ---
 
-**版本**: 1.0.0  
-**更新日期**: 2026-02-25  
+**版本**: 2.0.0  
+**更新日期**: 2026-02-27  
 **架构**: 混合架构（主Agent + Sub-Skill）
