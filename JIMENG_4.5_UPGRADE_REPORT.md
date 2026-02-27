@@ -113,15 +113,17 @@ novel-adapter
 - **场景资产**：根据描述自动判断类型（室内/室外/特写）
 
 ### 风格适配
-- `art_style='古代'`：中国风写实，古画工笔风格
-- `art_style='现代'`：日系胶片风格，低饱和暖色调
-- `art_style='未来'`：赛博朋克风格，冷色调
+- **二维交叉风格系统**：art_style（题材）× media_type（表现形式）→ style_keywords
+- **题材分类**：古代/古代玄幻/古代武侠/现代/现代都市/未来/奇幻
+- **表现形式**：真人剧/漫剧/动画(2D/3D)/水墨动画/游戏CG/AI数字人
+- **自动生成**：项目创建时自动匹配生成 style_keywords，提示词阶段直接调用
 
 ### 质量保障
 - ✅ 完整的负面提示词体系
 - ✅ 质量自检清单
-- ✅ art_style强制检查
+- ✅ art_style + media_type 交叉风格检查
 - ✅ 时代冲突零容忍
+- ✅ 第1格正面大头照强制约束
 
 ---
 
@@ -171,8 +173,9 @@ novel-adapter
 - **业务逻辑不变**：资产生成阶段流程保持不变
 
 ### 风格检查
-- 需要确保 project.json 中有正确的 art_style 配置
-- asset-style-reviewer 仍会执行风格一致性审核
+- 需要确保 project.json 中有正确的 art_style、media_type 和 style_keywords 配置
+- asset-style-reviewer 会执行风格一致性审核
+- style_keywords 由系统自动生成，确保题材和表现形式匹配
 
 ### 回滚方案
 - 旧skill已备份到 `.opencode/skills_backup/20250226/`

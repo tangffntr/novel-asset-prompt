@@ -64,7 +64,7 @@ metadata:
 ```
 1. 【强制】使用Read工具读取项目元数据
    Read({项目名}/00_metadata/project.json)
-   提取 aspect_ratio（影片比例）、art_style（时代画风）
+   提取 aspect_ratio（影片比例）、art_style（时代画风）、media_type（表现形式）、style_keywords（风格关键词）
 
 2. 使用Read工具读取资产列表
    Read({项目名}/04_assets/assets.json)
