@@ -83,7 +83,22 @@
 - `duration_per_episode`: 单集时长（秒）
 - `total_chapters`: 总章节数
 - `status`: 项目状态（ready/in_progress/completed）
-- `current_stage`: 当前阶段（imported/storyline/outline/assets/script/storyboard）
+ - `current_stage`: 当前阶段（imported/storyline/outline/assets/script/storyboard/video_prompts/completed）
+
+   可选值说明:
+   - imported: 小说已导入
+   - storyline: 故事线已生成
+   - outline: 大纲已生成
+   - assets: 资产已生成
+   - script: 剧本已生成
+   - storyboard: 分镜已生成（未生成视频提示词）
+   - video_prompts: 视频提示词已生成
+   - completed: 全部完成
+
+   说明:
+   - storyboard: 分镜已完成，系统已自动优化时长，用户可选择生成视频提示词或跳过
+   - video_prompts: 视频提示词已生成，这是最终环节
+   - completed: 用户选择跳过视频提示词或已完成视频提示词生成
 
 ---
 
