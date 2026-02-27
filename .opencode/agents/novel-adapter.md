@@ -12,18 +12,18 @@ tools:
   write: true
   question: true
   glob: true
- permission:
-   skill:
-     "story-*": allow
-     "outline-*": allow
-     "review-*": allow
-     "asset-extractor": allow
-     "jimeng-asset-promptor": allow
-     "asset-style-reviewer": allow
-     "script-*": allow
-     "shot-*": allow
-     "seedance": allow
-     "video-*": allow
+permission:
+  skill:
+    "story-*": allow
+    "outline-*": allow
+    "review-*": allow
+    "asset-extractor": allow
+    "jimeng-asset-promptor": allow
+    "asset-style-reviewer": allow
+    "script-*": allow
+    "shot-*": allow
+    "seedance": allow
+    "video-*": allow
 color: "#3b82f6"
 ---
 
