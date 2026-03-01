@@ -441,7 +441,201 @@
 
 ---
 
-### 4.1 即梦4.5技术参数说明
+### 7. storyboard_smart.json - 智能多帧分镜数据
+
+路径：`{项目名}/06_storyboard/storyboard_smart.json`
+
+**说明**：智能多帧模式生成的分镜数据，包含 NLP 分析、分镜描述、镜头提示词和一致性报告。
+
+**核心结构**：
+- 1 个分镜（scene）= 1 个完整视频片段（如 15 秒）
+- 1 个分镜包含多个镜头（shots）（如 3 个镜头，每个 5 秒）
+- 每个镜头有独立的 image_prompt（用于 AI 绘图）
+- 整个分镜有 1 个 video_prompt（用于 AI 视频生成，引用所有镜头）
+
+**数据结构示例**：
+
+```json
+{
+  "project_name": "穿越之嫡女",
+  "episode_index": 1,
+  "generation_mode": "smart_frame",
+  "generation_time": "2025-02-27T10:30:00Z",
+  "scenes": [
+    {
+      "scene_id": 1,
+      "scene_name": "林府 - 主卧",
+      "total_duration": "15 秒",
+      "shot_count": 3,
+      "shots": [
+        {
+          "shot_id": "1-1",
+          "time_range": "0-5 秒",
+          "duration": "5 秒",
+          "shot_info": {
+            "shot_size": "ECU",
+            "shot_size_cn": "大特写",
+            "angle": "平视",
+            "movement": "固定",
+            "composition": "中心构图"
+          },
+          "scene": "林府 - 主卧",
+          "characters": [
+            {
+              "name": "林晓晓",
+              "version": "v1",
+              "version_name": "现代装",
+              "asset_ref": "@char1"
+            }
+          ],
+          "action": "林晓晓醒来发现自己穿越",
+          "emotion": "迷茫惊醒",
+          "image_prompt": "大特写，平视，中心构图，林晓晓眼部特写，瞳孔中倒映着陌生的古代天花板，睫毛轻颤，眼角带着刚睡醒的湿润感，缓缓睁开双眼，逆光形成眼周轮廓光，极浅景深背景虚化，暖黄色调，古装风格，高清细节"
+        },
+        {
+          "shot_id": "1-2",
+          "time_range": "5-10 秒",
+          "duration": "5 秒",
+          "shot_info": {
+            "shot_size": "MCU",
+            "shot_size_cn": "中近景",
+            "angle": "45 度侧角",
+            "movement": "固定",
+            "composition": "三分法"
+          },
+          "scene": "林府 - 主卧",
+          "characters": [
+            {
+              "name": "林晓晓",
+              "version": "v1",
+              "version_name": "现代装",
+              "asset_ref": "@char1"
+            }
+          ],
+          "action": "林晓晓坐起身",
+          "emotion": "迷茫",
+          "image_prompt": "中近景，45 度侧角，林晓晓双手撑床，缓缓坐起身，淡青色 T 恤皱褶，黑色披肩发散乱，眼神迷茫环顾四周，背景是雕花大床和丝绸帷幔，暖黄色调，古装风格"
+        },
+        {
+          "shot_id": "1-3",
+          "time_range": "10-15 秒",
+          "duration": "5 秒",
+          "shot_info": {
+            "shot_size": "MS",
+            "shot_size_cn": "中景",
+            "angle": "门口视角",
+            "movement": "推镜头",
+            "composition": "三分法"
+          },
+          "scene": "林府 - 主卧",
+          "characters": [
+            {
+              "name": "小翠",
+              "version": "default",
+              "asset_ref": "@char2"
+            },
+            {
+              "name": "林晓晓",
+              "version": "v1",
+              "version_name": "现代装",
+              "asset_ref": "@char1"
+            }
+          ],
+          "action": "丫鬟小翠进门，看到林晓晓醒了",
+          "emotion": "惊慌",
+          "image_prompt": "中景，门口视角，丫鬟小翠端着铜盆推门而入，身穿淡绿色古装丫鬟服，15 岁少女，看到床上的林晓晓，表情惊慌，铜盆放在桌上，背景是林府主卧，暖黄色调"
+        }
+      ],
+      "video_prompt": "0-5 秒：@shot1-1林晓晓缓缓睁开双眼，眼神中充满迷茫，轻微转头环顾四周，逆光勾勒面部轮廓，极浅景深背景虚化。5-10 秒：@shot1-2林晓晓双手撑床，缓缓坐起身，T 恤皱褶，披肩发散乱，眼神迷茫地环顾四周。10-15 秒：@shot1-3小翠端着铜盆推门而入，看到林晓晓醒了，表情惊慌，急忙放下铜盆。音效：轻微的呼吸声、衣物摩擦声、开门声、铜盆放置声。情绪：迷茫→惊慌→紧张。"
+    }
+  ],
+  "nlp_analysis": {
+    "emotion_curve": [3, 5, 8, 8, 6],
+    "rhythm_segments": [
+      {"start": 0, "end": 15, "type": "slow", "shot_duration": "5 秒", "shot_count": 3},
+      {"start": 15, "end": 30, "type": "fast", "shot_duration": "3 秒", "shot_count": 4},
+      {"start": 30, "end": 45, "type": "slow", "shot_duration": "5 秒", "shot_count": 3}
+    ],
+    "visual_density": "high",
+    "analysis_summary": "情绪逐渐高涨，中期节奏加快，后期平稳收尾"
+  },
+  "consistency_report": {
+    "character_consistency": {
+      "status": "pass",
+      "checked_characters": [
+        {"name": "林晓晓", "version": "v1", "consistency": "pass"}
+      ],
+      "issues": []
+    },
+    "scene_consistency": {
+      "status": "pass",
+      "checked_scenes": [
+        {"name": "林府 - 主卧", "consistency": "pass"}
+      ],
+      "issues": []
+    },
+    "lighting_consistency": {
+      "status": "pass",
+      "style": "暖黄色调统一",
+      "issues": []
+    },
+    "summary": "一致性检查通过，无问题"
+  }
+}
+```
+
+**字段说明**：
+- `scenes`: 分镜数组（核心结构）
+  - `scene_id`: 分镜编号（1, 2, 3...）
+  - `scene_name`: 场景名称
+  - `total_duration`: 分镜总时长
+  - `shot_count`: 镜头数量
+  - `shots`: 镜头数组
+    - `shot_id`: 镜头编号（格式：`{分镜 id}-{镜头 id}`，如 `1-1`、`1-2`）
+    - `shot_info`: 镜头信息（景别、角度、运镜、构图）
+    - `image_prompt`: 图片提示词（用于 AI 绘图）
+  - `video_prompt`: 视频提示词（引用所有镜头，格式：`@shot{分镜 id}-{镜头 id}`）
+- `nlp_analysis`: NLP 分析结果
+  - `emotion_curve`: 情绪曲线数组（0-10 分）
+  - `rhythm_segments`: 节奏段落
+  - `visual_density`: 画面密度
+- `consistency_report`: 一致性报告
+
+**视频提示词引用规则**：
+- 使用 `@shot1-1`、`@shot1-2`、`@shot1-3` 等引用镜头编号
+- 格式：`@shot{分镜 id}-{镜头 id}`
+- 示例：`0-5 秒：@shot1-1缓缓睁开双眼...；5-10 秒：@shot1-2坐起身来...`
+
+**与之前版本的区别**：
+- **之前**：每个镜头有独立的 video_prompt（一对一）
+- **现在**：每个分镜有 1 个 video_prompt，引用所有镜头（多对一）
+
+**优势**：
+- ✅ 视频提示词更连贯，适合 AI 视频生成
+- ✅ 避免重复描述，提高视频流畅度
+- ✅ 一个分镜对应一个完整视频片段
+
+---
+
+### 8. 两种分镜模式对比
+
+| 维度 | Seedance 2.0 全能参考模式 | 智能多帧模式 |
+|------|----------------------|------------|
+| **Skill** | shot-designer + seedance | smart-frame-generator |
+| **输出文件** | storyboard.json | storyboard_smart.json |
+| **输出 MD** | 07_output/视频提示词.md | 07_output/分镜视频提示词_智能多帧.md |
+| **平台支持** | Seedance/即梦 | 所有 AI 视频平台（通用格式） |
+| **引用方式** | @引用资产（@char1, @scene1） | @引用分镜（@shot1, @shot2） |
+| **NLP 分析** | 无 | 有（情绪曲线、节奏、画面密度） |
+| **景别系统** | 简化版（6 种） | 完整版（7 级：ECU/CU/MCU/MS/MLS/LS/ELS） |
+| **一致性校验** | 简单 | 完整（角色/场景/光影） |
+| **视频提示词** | Seedance 专用格式（@引用、首尾帧、全能参考） | 通用格式（@引用分镜编号） |
+| **参考文件** | 无 | 3 个（景别术语、情绪词库、一致性规则） |
+| **多模态参考** | 支持（图片/视频/音频） | 不支持 |
+
+---
+
+## 4.1 即梦4.5技术参数说明
 
 所有资产提示词已使用**jimeng-asset-promptor**生成，基于**jimeng-prompt-guide**的6要素法，针对即梦4.5模型优化。
 

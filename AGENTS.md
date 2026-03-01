@@ -259,7 +259,8 @@ question:
 | props.json | `{项目名}/04_assets/` | JSON | 道具提示词 |
 | scenes.json | `{项目名}/04_assets/` | JSON | 场景提示词 |
 | script.json | `{项目名}/05_script/` | JSON | 剧本数据 |
-| storyboard.json | `{项目名}/06_storyboard/` | JSON | 分镜数据 |
+| storyboard.json | `{项目名}/06_storyboard/` | JSON | **分镜数据（Seedance 2.0 模式）** |
+| storyboard_smart.json | `{项目名}/06_storyboard/` | JSON | **分镜数据（智能多帧模式）** |
 
 ### 8.2 资产多版本系统
 
@@ -285,23 +286,29 @@ question:
     {"version_id": "v3", "version_name": "古装精致", "applicable_episodes": [8,9,10]}
   ]
 }
-```
-
+ ```
+ 
 **场景/道具**：保持单一版本，无多版本概念
+ 
+ ### 8.3 两种分镜模式对比
 
-### 8.3 输出文件（07_output/）
-- `角色提示词.md` - 角色四视图提示词
-- `道具提示词.md` - 道具提示词
-- `场景提示词.md` - 场景提示词
-- `剧本可读.md` - 人类可读剧本
-- `视频提示词.md` - Seedance 视频提示词
-
-### 8.3 文件保存规则
-- **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
-- **不保留版本号**：不创建备份文件
-- **用户可通过 Git 回滚**：依赖版本控制
-
-## 9. 风格系统
+| 维度 | Seedance 2.0 全能参考模式 | 智能多帧模式 |
+|------|----------------------|------------|
+| **触发方式** | 剧本完成后选择"Seedance 2.0 全能参考模式" | 剧本完成后选择"智能多帧模式" |
+| **使用的Skill** | shot-designer + seedance | smart-frame-generator |
+| **输出文件** | storyboard.json | storyboard_smart.json |
+| **输出MD** | 07_output/视频提示词.md | 07_output/分镜视频提示词_智能多帧.md |
+| **平台支持** | 仅Seedance/即梦 | 所有AI视频平台（通用格式） |
+| **引用方式** | @引用资产（@char1, @scene1） | @引用分镜（@shot1, @shot2） |
+| **NLP分析** | 无 | 有（情绪曲线、节奏变化、画面密度） |
+| **景别系统** | 简化版（6种） | 完整版（7级：ECU/CU/MCU/MS/MLS/LS/ELS） |
+ 
+### 8.5 文件保存规则
+ - **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
+ - **不保留版本号**：不创建备份文件
+ - **用户可通过 Git 回滚**：依赖版本控制
+ 
+ ## 9. 风格系统
 
 ### 9.1 项目元数据字段
 ```json
