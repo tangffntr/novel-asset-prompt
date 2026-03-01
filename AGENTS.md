@@ -254,11 +254,42 @@ question:
 | project.json | `{项目名}/00_metadata/` | JSON | 项目元数据 |
 | storyline.md | `{项目名}/02_storyline/` | Markdown | 故事线 |
 | outline.json | `{项目名}/03_outline/` | JSON | 大纲数据 |
-| assets.json | `{项目名}/04_assets/` | JSON | 资产清单 |
+| assets.json | `{项目名}/04_assets/` | JSON | 资产清单（去重后） |
+| characters.json | `{项目名}/04_assets/` | JSON | **角色提示词（支持多版本）** |
+| props.json | `{项目名}/04_assets/` | JSON | 道具提示词 |
+| scenes.json | `{项目名}/04_assets/` | JSON | 场景提示词 |
 | script.json | `{项目名}/05_script/` | JSON | 剧本数据 |
 | storyboard.json | `{项目名}/06_storyboard/` | JSON | 分镜数据 |
 
-### 8.2 输出文件（07_output/）
+### 8.2 资产多版本系统
+
+**角色多版本支持**：
+- **触发条件**：服装/年龄/外貌出现重大变化
+- **版本数量**：最多3个版本（v1/v2/v3）
+- **自动检测**：jimeng-asset-promptor 自动分析 outline.json 检测变化节点
+- **版本划分**：变化发生在第X集 → 新版本从第X+1集开始应用
+- **边界处理**：部分集数缺少描述时继承相邻版本
+
+**示例**：
+```json
+{
+  "character": "林晓晓",
+  "version_detection": {
+    "has_multiple_versions": true,
+    "detection_reason": "服装变化:现代T恤→淡青长衫→绣花华丽长衫",
+    "total_versions": 3
+  },
+  "versions": [
+    {"version_id": "v1", "version_name": "现代装", "applicable_episodes": [1,2,3]},
+    {"version_id": "v2", "version_name": "古装初学", "applicable_episodes": [4,5,6,7]},
+    {"version_id": "v3", "version_name": "古装精致", "applicable_episodes": [8,9,10]}
+  ]
+}
+```
+
+**场景/道具**：保持单一版本，无多版本概念
+
+### 8.3 输出文件（07_output/）
 - `角色提示词.md` - 角色四视图提示词
 - `道具提示词.md` - 道具提示词
 - `场景提示词.md` - 场景提示词

@@ -21,6 +21,8 @@ metadata:
 - **Read**: 读取项目文件
   - 读取剧本可读版: `{项目名}/07_output/剧本可读.md`
   - 读取资产清单: `{项目名}/04_assets/assets.json`
+  - 读取角色提示词: `{项目名}/04_assets/characters.json`（支持多版本）
+  - 读取场景提示词: `{项目名}/04_assets/scenes.json`
   - 读取项目元数据: `{项目名}/00_metadata/project.json`
 
 ### Write工具 - 写入文件
@@ -54,6 +56,96 @@ metadata:
 ### 双提示词生成
 - **image_prompt**: 用于AI绘图的静态画面提示词
 - **video_prompt**: 用于视频生成的动态画面提示词（包含时间戳+音效）
+
+---
+
+### 角色版本选择逻辑（重要）
+
+当角色有多个版本时，需要根据集数选择对应的版本。
+
+**工作流程**：
+
+1. **读取角色版本信息**
+   ```python
+   # 读取 characters.json
+   character_data = read_characters_json()
+   
+   # 获取角色的版本检测信息
+   version_detection = character_data.version_detection
+   ```
+
+2. **判断是否为多版本**
+   ```python
+   if version_detection.has_multiple_versions == true:
+       # 多版本：需要选择
+       character_version = select_version(character_data, episode_number)
+   else:
+       # 单版本：直接使用 default
+       character_version = character_data.versions[0]
+   ```
+
+3. **版本选择算法**
+   ```python
+   def select_version(character, episode_number):
+       """
+       根据集数选择角色版本
+       
+       参数:
+         character: 角色数据对象
+         episode_number: 当前镜头所属的集数
+       
+       返回:
+         匹配的版本对象
+       """
+       for version in character.versions:
+           # 检查 applicable_episodes 是否包含当前集数
+           if episode_number in version.applicable_episodes:
+               return version
+       
+       # 如果未找到匹配的版本（边界情况）
+       # 返回最接近的版本
+       return find_closest_version(character, episode_number)
+   ```
+
+4. **使用版本的四视图提示词**
+   ```python
+   # 获取选中版本的四视图
+   four_views = character_version.four_view_prompts
+   
+   # 根据镜头类型选择视图
+   if shot_type == "特写":
+       view_prompt = four_views.view_1_headshot
+   elif shot_type == "全身":
+       view_prompt = four_views.view_2_full_front
+   # ... 其他视图
+   ```
+
+**示例**：
+
+```
+镜头位于第5集，使用角色"林晓晓"
+
+1. 读取 characters.json → 林晓晓有3个版本
+2. 查询 applicable_episodes:
+   - v1: [1, 2, 3]
+   - v2: [4, 5, 6, 7] ✓ 匹配
+   - v3: [8, 9, 10]
+3. 选择 v2_古装初学 版本
+4. 使用 v2 的 four_view_prompts
+```
+
+**边界情况处理**：
+
+| 情况 | 处理方式 |
+|------|---------|
+| 集数不在任何版本的 applicable_episodes 中 | 使用最接近的版本（集数差值最小） |
+| 角色只有1个版本 | 直接使用 default 版本 |
+| applicable_episodes = "all" | 直接使用该版本 |
+
+**场景处理**：
+
+- 场景无版本概念，直接使用 scenes.json 中的提示词
+- 在分镜时可根据剧本描述调整光线（清晨/黄昏/夜晚）
 
 ---
 

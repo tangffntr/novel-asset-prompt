@@ -248,9 +248,11 @@
 
 ---
 
-### 4. characters.json - 角色提示词集合
+### 4. characters.json - 角色提示词集合（支持多版本）
 
 路径：`{项目名}/04_assets/characters.json`
+
+**多版本结构**（当检测到服装/年龄/外貌重大变化时）：
 
 ```json
 {
@@ -258,12 +260,102 @@
     {
       "id": "char_001",
       "name": "林晓晓",
-      "description": "20岁现代女性，穿越到古代。拥有神秘手环，获得超能力，擅长利用现代知识改变命运。",
-      "prompt": "角色位于画面中央，微微侧身站立。身穿淡青色交领长衫，衣身有云纹暗花刺绣，袖口为白色窄边。下身为白色宽腿长裤，裤脚束起。腰间系深棕色皮带，挂着青色玉佩。左手握一卷竹简，右手自然垂在身侧。黑色长发用木簪束起，发尾微卷。双眼平视前方，嘴角微微上扬。",
-      "variations": [
-        "正面肖像，微笑表情",
-        "侧身站立，沉思状态",
-        "手持古书，阅读姿态"
+      "base_description": "20岁现代女性，穿越到古代。拥有神秘手环，获得超能力，擅长利用现代知识改变命运。",
+      "version_detection": {
+        "has_multiple_versions": true,
+        "detection_reason": "服装变化:现代休闲装→初穿古装→精致古装",
+        "total_versions": 3,
+        "change_points": [
+          {"episode": 3, "change_type": "服装", "from": "现代休闲装", "to": "初穿古装", "applies_from": 4},
+          {"episode": 7, "change_type": "服装", "from": "初穿古装", "to": "精致古装", "applies_from": 8}
+        ]
+      },
+      "versions": [
+        {
+          "version_id": "v1",
+          "version_name": "现代装",
+          "applicable_episodes": [1, 2, 3],
+          "appearance_changes": {
+            "costume": "现代休闲装（白色T恤+蓝色牛仔裤）",
+            "age": "20岁",
+            "physical_traits": "现代女性，黑色披肩发"
+          },
+          "four_view_prompts": {
+            "view_1_headshot": "20岁现代女性，黑色披肩发，白色T恤，牛仔裤，面容迷茫",
+            "view_2_full_front": "20岁现代女性，身穿白色T恤和蓝色牛仔裤，黑色披肩发，自然站立",
+            "view_3_full_side": "20岁现代女性，身穿白色T恤和蓝色牛仔裤，左侧90度全身视图",
+            "view_4_full_back": "20岁现代女性，身穿白色T恤和蓝色牛仔裤，背面全身视图"
+          }
+        },
+        {
+          "version_id": "v2",
+          "version_name": "古装初学",
+          "applicable_episodes": [4, 5, 6, 7],
+          "appearance_changes": {
+            "costume": "初穿古装（淡青色交领长衫，动作略显生硬）",
+            "age": "20岁",
+            "physical_traits": "古装但不熟练，木簪束起"
+          },
+          "four_view_prompts": {
+            "view_1_headshot": "20岁女性，淡青色交领长衫，木簪束发，表情好奇",
+            "view_2_full_front": "20岁女性，身穿淡青色交领长衫，白色宽腿长裤，木簪束发",
+            "view_3_full_side": "20岁女性，身穿淡青色交领长衫，左侧90度全身视图",
+            "view_4_full_back": "20岁女性，身穿淡青色交领长衫，背面全身视图，木簪发髻"
+          }
+        },
+        {
+          "version_id": "v3",
+          "version_name": "古装精致",
+          "applicable_episodes": [8, 9, 10],
+          "appearance_changes": {
+            "costume": "精致古装（绣花长衫，华丽配饰，步摇装饰）",
+            "age": "20岁",
+            "physical_traits": "精致发髻，气质优雅从容"
+          },
+          "four_view_prompts": {
+            "view_1_headshot": "20岁女性，精致绣花长衫，发髻精致，步摇装饰，神情从容",
+            "view_2_full_front": "20岁女性，身穿精致绣花长衫，华丽配饰，气质优雅",
+            "view_3_full_side": "20岁女性，身穿精致绣花长衫，左侧90度全身视图",
+            "view_4_full_back": "20岁女性，身穿精致绣花长衫，背面全身视图，精致发髻"
+          }
+        }
+      ]
+    }
+  ]
+}
+```
+
+**单一版本结构**（无重大变化时）：
+
+```json
+{
+  "characters": [
+    {
+      "id": "char_002",
+      "name": "林父",
+      "base_description": "45岁中年男子，林府当家。",
+      "version_detection": {
+        "has_multiple_versions": false,
+        "detection_reason": "无重大外观变化",
+        "total_versions": 1
+      },
+      "versions": [
+        {
+          "version_id": "default",
+          "version_name": "默认版本",
+          "applicable_episodes": "all",
+          "appearance_changes": {
+            "costume": "深蓝色长衫",
+            "age": "45岁",
+            "physical_traits": "身材微胖，留着短须"
+          },
+          "four_view_prompts": {
+            "view_1_headshot": "45岁中年男子，深蓝色长衫，身材微胖，短须",
+            "view_2_full_front": "45岁中年男子，身穿深蓝色长衫，身材微胖，短须",
+            "view_3_full_side": "45岁中年男子，身穿深蓝色长衫，左侧90度全身视图",
+            "view_4_full_back": "45岁中年男子，身穿深蓝色长衫，背面全身视图"
+          }
+        }
       ]
     }
   ]
@@ -273,9 +365,36 @@
 **字段说明**：
 - `id`: 唯一标识符（与assets.json一致）
 - `name`: 角色名称
-- `description`: 角色描述
-- `prompt`: AI图像生成提示词（中文）
-- `variations`: 变体提示词数组（可选）
+- `base_description`: 角色基础描述
+- `version_detection`: 版本检测信息
+  - `has_multiple_versions`: 是否有多个版本（布尔值）
+  - `detection_reason`: 检测原因（描述变化类型，如"服装变化:现代装→古装"）
+  - `total_versions`: 版本总数（1-3）
+  - `change_points`: 变化节点数组（可选，记录变化发生的集数和类型）
+    - `episode`: 变化发生的集数
+    - `change_type`: 变化类型（"服装"/"年龄"/"外貌"）
+    - `from`: 变化前描述
+    - `to`: 变化后描述
+    - `applies_from`: 新版本从第几集开始应用
+- `versions`: 版本数组
+  - `version_id`: 版本标识（"v1"/"v2"/"v3" 或 "default"）
+  - `version_name`: 版本名称（如"现代装"/"古装初学"/"古装精致"）
+  - `applicable_episodes`: 适用集数列表（数字数组或"all"）
+  - `appearance_changes`: 外观变化描述
+    - `costume`: 服装描述（文本）
+    - `age`: 年龄描述（文本）
+    - `physical_traits`: 外貌特征（文本）
+  - `four_view_prompts`: 四视图提示词对象
+    - `view_1_headshot`: 头部特写提示词
+    - `view_2_full_front`: 正面全身提示词
+    - `view_3_full_side`: 侧面全身提示词
+    - `view_4_full_back`: 背面全身提示词
+
+**版本检测规则**：
+- **服装变化**：检测关键词（现代装/T恤/牛仔裤 ↔ 古装/长衫/襦裙；平民装 ↔ 官服/婚服；普通古装 ↔ 精致古装【绣花/华丽/锦缎/步摇/金饰】）
+- **年龄变化**：年龄跨越>5岁
+- **外貌特征变化**：持续性体型变化（瘦弱↔肥胖）、特殊标记（伤疤/胎记/纹身）、发型重大变化（长发↔短发）
+- **不检测**：情绪变化、表情变化、临时性状态（受伤/生病/化妆）
 
 ---
 
