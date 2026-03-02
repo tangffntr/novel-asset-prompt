@@ -1,21 +1,18 @@
 # AGENTS.md - novel-asset-prompt 项目指南
 
 ## 项目概述
-本项目是 Toonflow 混合架构的 OpenCode 实现，用于短剧创作全流程（小说→故事线→大纲→资产→剧本→分镜→视频提示词）。
+Toonflow 混合架构的 OpenCode 实现，用于短剧创作全流程（小说→故事线→大纲→资产→剧本→分镜→视频提示词）。
+
+**注意**：本项目为 Markdown 配置文件（无 .ts/.js 代码），使用 OpenCode 框架自动加载。
 
 ## 1. 构建/测试命令
 
-### 1.1 项目性质
-- **无传统构建命令**：项目为纯 Markdown 配置文件（.md）
-- **无编译/打包步骤**：OpenCode 框架自动加载配置
-- **无单元测试**：通过实际运行 Agent/Skill 进行测试
-
-### 1.2 调试与测试方法
+### 1.1 启动与测试
 ```bash
 # 启动 OpenCode
 opencode
 
-# 在 OpenCode 中切换到对应 Agent
+# 切换到对应 Agent
 novel-adapter          # 小说适配器（主流程）
 script-visualizer      # 剧本可视化器（分镜流程）
 
@@ -24,8 +21,14 @@ script-visualizer      # 剧本可视化器（分镜流程）
 # 系统会自动加载 story-narrator skill
 ```
 
+### 1.2 无传统构建步骤
+- 无编译/打包步骤
+- 无单元测试框架
+- 通过实际运行 Agent/Skill 进行验证
+- 修改 `.md` 配置文件后自动生效
+
 ### 1.3 快速验证流程
-1. 准备测试小说文件（.txt 或.md 格式）
+1. 准备测试小说文件（`.txt` 或 `.md` 格式）
 2. 启动 `novel-adapter` Agent
 3. 按提示创建项目并导入小说
 4. 观察各 Skill 执行过程和输出文件
@@ -38,15 +41,15 @@ novel-asset-prompt/
 │   ├── agents/                    # Agent 配置（2 个）
 │   │   ├── novel-adapter.md       # 小说适配器（主流程）
 │   │   └── script-visualizer.md   # 剧本可视化器（分镜）
-│   └── skills/                    # Skill 配置（9 个，扁平结构）
+│   └── skills/                    # Skill 配置（扁平结构，不可子目录）
 │       ├── story-narrator/
 │       ├── outline-creator/
 │       ├── review-director/
+│       ├── asset-extractor/
+│       ├── jimeng-asset-promptor/
+│       ├── asset-style-reviewer/
 │       ├── script-generator/
 │       ├── shot-designer/
-│       ├── asset-extractor/
-│       ├── asset-style-reviewer/
-│       ├── jimeng-asset-promptor/
 │       └── seedance/
 ├── AGENTS.md                      # 本文件
 ├── README.md                      # 项目说明
@@ -58,11 +61,11 @@ novel-asset-prompt/
 
 ### 3.1 Frontmatter 规范
 
-**Agent 配置（.opencode/agents/*.md）**：
+**Agent 配置（`.opencode/agents/*.md`）**：
 ```yaml
 ---
 description: |
-  Agent 描述（多行文本）
+  Agent 描述（多行文本，清晰说明职责）
 mode: primary
 model: "zhipuai-coding-plan/glm-4.7"
 temperature: 0.6
@@ -76,17 +79,16 @@ permission:
   skill:
     "story-*": allow
     "outline-*": allow
-    "review-*": allow
 color: "#3b82f6"
 ---
 ```
 
-**Skill 配置（.opencode/skills/*/SKILL.md）**：
+**Skill 配置（`.opencode/skills/*/SKILL.md`）**：
 ```yaml
 ---
-name: skill-name
+name: skill-name                      # kebab-case
 description: |
-  Skill 描述（多行文本）
+  Skill 功能描述（多行，说明输入输出）
 license: MIT
 compatibility: opencode
 metadata:
@@ -109,11 +111,10 @@ metadata:
 | 章节文件 | `chapter_XX.txt`（XX 从 01 开始） | `chapter_01.txt` |
 
 ### 3.3 目录结构约束
-
 **重要**：由于 OpenCode 技能路径约束：
 - 所有 skill 必须平铺在 `.opencode/skills/` 目录下
 - 路径格式：`.opencode/skills/{skill_name}/SKILL.md`
-- **不支持子目录分类**（即使逻辑上可以分组）
+- **不支持子目录分类**
 
 ### 3.4 文件格式规范
 
@@ -129,7 +130,7 @@ metadata:
 - 代码块：指定语言（如 ```yaml）
 - 列表：使用 `-` 或 `1.`
 
-## 4. Agent 职责与权限
+## 4. Agent 职责
 
 ### 4.1 novel-adapter（小说适配器）
 **职责**：小说→故事线→大纲→资产→剧本→分镜（完整流程）
@@ -246,6 +247,11 @@ question:
 - 每个 Skill 完成后立即加载 `review-director` 审核
 - 用户提出修改意见后立即加载相应 Skill
 
+### 7.4 文件保存规则
+- **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
+- **不保留版本号**：不创建备份文件
+- **用户可通过 Git 回滚**：依赖版本控制
+
 ## 8. 数据文件格式
 
 ### 8.1 核心数据文件
@@ -255,103 +261,29 @@ question:
 | storyline.md | `{项目名}/02_storyline/` | Markdown | 故事线 |
 | outline.json | `{项目名}/03_outline/` | JSON | 大纲数据 |
 | assets.json | `{项目名}/04_assets/` | JSON | 资产清单（去重后） |
-| characters.json | `{项目名}/04_assets/` | JSON | **角色提示词（支持多版本）** |
+| characters.json | `{项目名}/04_assets/` | JSON | 角色提示词（支持多版本） |
 | props.json | `{项目名}/04_assets/` | JSON | 道具提示词 |
 | scenes.json | `{项目名}/04_assets/` | JSON | 场景提示词 |
 | script.json | `{项目名}/05_script/` | JSON | 剧本数据 |
-| storyboard.json | `{项目名}/06_storyboard/` | JSON | **分镜数据（Seedance 2.0 模式）** |
-| storyboard_smart.json | `{项目名}/06_storyboard/` | JSON | **分镜数据（智能多帧模式）** |
+| storyboard.json | `{项目名}/06_storyboard/` | JSON | 分镜数据（Seedance 2.0 模式） |
+| storyboard_smart.json | `{项目名}/06_storyboard/` | JSON | 分镜数据（智能多帧模式） |
 
-### 8.2 资产多版本系统
+详见 [FILE_FORMATS.md](./FILE_FORMATS.md) 了解完整数据格式规范。
 
-**角色多版本支持**：
-- **触发条件**：服装/年龄/外貌出现重大变化
-- **版本数量**：最多3个版本（v1/v2/v3）
-- **自动检测**：jimeng-asset-promptor 自动分析 outline.json 检测变化节点
-- **版本划分**：变化发生在第X集 → 新版本从第X+1集开始应用
-- **边界处理**：部分集数缺少描述时继承相邻版本
+## 9. 扩展与修改
 
-**示例**：
-```json
-{
-  "character": "林晓晓",
-  "version_detection": {
-    "has_multiple_versions": true,
-    "detection_reason": "服装变化:现代T恤→淡青长衫→绣花华丽长衫",
-    "total_versions": 3
-  },
-  "versions": [
-    {"version_id": "v1", "version_name": "现代装", "applicable_episodes": [1,2,3]},
-    {"version_id": "v2", "version_name": "古装初学", "applicable_episodes": [4,5,6,7]},
-    {"version_id": "v3", "version_name": "古装精致", "applicable_episodes": [8,9,10]}
-  ]
-}
- ```
- 
-**场景/道具**：保持单一版本，无多版本概念
- 
- ### 8.3 两种分镜模式对比
-
-| 维度 | Seedance 2.0 全能参考模式 | 智能多帧模式 |
-|------|----------------------|------------|
-| **触发方式** | 剧本完成后选择"Seedance 2.0 全能参考模式" | 剧本完成后选择"智能多帧模式" |
-| **使用的Skill** | shot-designer + seedance | smart-frame-generator |
-| **输出文件** | storyboard.json | storyboard_smart.json |
-| **输出MD** | 07_output/视频提示词.md | 07_output/分镜视频提示词_智能多帧.md |
-| **平台支持** | 仅Seedance/即梦 | 所有AI视频平台（通用格式） |
-| **引用方式** | @引用资产（@char1, @scene1） | @引用分镜（@shot1, @shot2） |
-| **NLP分析** | 无 | 有（情绪曲线、节奏变化、画面密度） |
-| **景别系统** | 简化版（6种） | 完整版（7级：ECU/CU/MCU/MS/MLS/LS/ELS） |
- 
-### 8.5 文件保存规则
- - **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
- - **不保留版本号**：不创建备份文件
- - **用户可通过 Git 回滚**：依赖版本控制
- 
- ## 9. 风格系统
-
-### 9.1 项目元数据字段
-```json
-{
-  "art_style": "古代玄幻",
-  "media_type": "真人剧",
-  "style_keywords": "仙侠剧写实风格，电影级光影，特效质感"
-}
-```
-
-### 9.2 自动生成规则
-`style_keywords` 根据 `art_style + media_type` 交叉匹配自动生成：
-
-| art_style \\ media_type | 真人剧 | 漫剧 | 动画 2D | 动画 3D |
-|------------------------|-------|------|--------|--------|
-| 古代 | 古风剧写实风格 | 古风漫画风格 | 2D 古风动画 | 3D 古风动画 |
-| 古代玄幻 | 仙侠剧写实风格 | 玄幻漫画风格 | 2D 仙侠动画 | 3D 仙侠动画 |
-| 现代 | 都市剧写实风格 | 都市漫画风格 | 2D 现代动画 | 3D 现代动画 |
-| 未来 | 科幻剧写实风格 | 科幻漫画风格 | 2D 科幻动画 | 3D 科幻动画 |
-
-## 10. 扩展与修改
-
-### 10.1 添加新 Skill
+### 9.1 添加新 Skill
 1. 在 `.opencode/skills/` 目录创建新文件夹
 2. 创建 `SKILL.md` 文件并添加 frontmatter
 3. 在对应 Agent 的 `permission` 中添加权限
 4. 更新 `ARCHITECTURE.md` 依赖关系图
 
-### 10.2 修改现有 Skill
+### 9.2 修改现有 Skill
 1. 直接编辑 `SKILL.md` 文件
 2. 更新 frontmatter 或内容
 3. 保存后自动生效（无需重启）
 
-### 10.3 添加新平台支持
-当前支持平台：
-- **即梦 4.5**（jimeng-asset-promptor）
-- **Seedance 2.0**（seedance）
-
-未来可扩展：
-- 可灵平台 → `kling-promptor`
-- Runway → `runway-promptor`
-
-## 11. 参考文档
+## 10. 参考文档
 
 - [OpenCode Agents 文档](https://opencode.ai/docs/zh-cn/agents/)
 - [OpenCode Skills 文档](https://opencode.ai/docs/zh-cn/skills/)
@@ -359,7 +291,7 @@ question:
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - 架构设计
 - [FILE_FORMATS.md](./FILE_FORMATS.md) - 数据格式
 
-## 12. 版本信息
+## 11. 版本信息
 
 **版本**: 2.0.0
 **更新日期**: 2026-02-27
