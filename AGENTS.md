@@ -7,7 +7,7 @@ Toonflow 混合架构的 OpenCode 实现，用于短剧创作全流程（小说�
 
 ## 1. 构建/测试命令
 
-### 1.1 启动与测试
+### 启动与测试
 ```bash
 # 启动 OpenCode
 opencode
@@ -21,47 +21,15 @@ script-visualizer      # 剧本可视化器（分镜流程）
 # 系统会自动加载 story-narrator skill
 ```
 
-### 1.2 无传统构建步骤
+### 无传统构建步骤
 - 无编译/打包步骤
 - 无单元测试框架
 - 通过实际运行 Agent/Skill 进行验证
 - 修改 `.md` 配置文件后自动生效
 
-### 1.3 快速验证流程
-1. 准备测试小说文件（`.txt` 或 `.md` 格式）
-2. 启动 `novel-adapter` Agent
-3. 按提示创建项目并导入小说
-4. 观察各 Skill 执行过程和输出文件
+## 2. 代码风格指南
 
-## 2. 项目结构
-
-```
-novel-asset-prompt/
-├── .opencode/
-│   ├── agents/                    # Agent 配置（2 个）
-│   │   ├── novel-adapter.md       # 小说适配器（主流程）
-│   │   └── script-visualizer.md   # 剧本可视化器（分镜）
-│   └── skills/                    # Skill 配置（扁平结构，不可子目录）
-│       ├── story-narrator/
-│       ├── outline-creator/
-│       ├── review-director/
-│       ├── asset-extractor/
-│       ├── jimeng-asset-promptor/
-│       ├── asset-style-reviewer/
-│       ├── script-generator/
-│       ├── shot-designer/
-│       └── seedance/
-├── AGENTS.md                      # 本文件
-├── README.md                      # 项目说明
-├── ARCHITECTURE.md                # 架构设计
-└── FILE_FORMATS.md                # 数据格式定义
-```
-
-## 3. 代码风格指南
-
-### 3.1 Frontmatter 规范
-
-**Agent 配置（`.opencode/agents/*.md`）**：
+### Agent 配置（`.opencode/agents/*.md`）
 ```yaml
 ---
 description: |
@@ -83,7 +51,7 @@ color: "#3b82f6"
 ---
 ```
 
-**Skill 配置（`.opencode/skills/*/SKILL.md`）**：
+### Skill 配置（`.opencode/skills/*/SKILL.md`）
 ```yaml
 ---
 name: skill-name                      # kebab-case
@@ -99,69 +67,100 @@ metadata:
 ---
 ```
 
-### 3.2 命名规范
-
+### 命名规范
 | 类型 | 规范 | 示例 |
 |------|------|------|
-| Agent 名称 | kebab-case（小写 + 连字符） | `novel-adapter` |
-| Skill 名称 | kebab-case（小写 + 连字符） | `story-narrator` |
+| Agent 名称 | kebab-case | `novel-adapter` |
+| Skill 名称 | kebab-case | `story-narrator` |
 | 文件名 | kebab-case + .md | `novel-adapter.md` |
-| 项目文件夹 | 用户自定义（中文允许） | `穿越之嫡女/` |
+| 项目文件夹 | 用户自定义 | `穿越之嫡女/` |
 | 数据文件 | snake_case + .json/.md | `project.json` |
-| 章节文件 | `chapter_XX.txt`（XX 从 01 开始） | `chapter_01.txt` |
+| 章节文件 | `chapter_XX.txt` | `chapter_01.txt` |
 
-### 3.3 目录结构约束
-**重要**：由于 OpenCode 技能路径约束：
-- 所有 skill 必须平铺在 `.opencode/skills/` 目录下
-- 路径格式：`.opencode/skills/{skill_name}/SKILL.md`
-- **不支持子目录分类**
+### 文件格式规范
+- **JSON**：UTF-8，2 空格缩进，ISO 8601 日期，snake_case 键名
+- **Markdown**：UTF-8，`#` 标题（最多 3 级），指定语言的代码块
 
-### 3.4 文件格式规范
+### 目录结构约束
+**重要**：所有 skill 必须平铺在 `.opencode/skills/` 目录下，路径格式：`.opencode/skills/{skill_name}/SKILL.md`，**不支持子目录分类**。
 
-**JSON 文件**：
-- 编码：UTF-8
-- 缩进：2 个空格
-- 日期格式：ISO 8601（`2025-02-25T10:30:00Z`）
-- 键名：snake_case
+## 3. Agent 职责
 
-**Markdown 文件**：
-- 编码：UTF-8
-- 标题：使用 `#` 层级（最多 3 级）
-- 代码块：指定语言（如 ```yaml）
-- 列表：使用 `-` 或 `1.`
-
-## 4. Agent 职责
-
-### 4.1 novel-adapter（小说适配器）
+### novel-adapter（小说适配器）
 **职责**：小说→故事线→大纲→资产→剧本→分镜（完整流程）
 
-**权限配置**：
-```yaml
-permission:
-  skill:
-    "story-*": allow
-    "outline-*": allow
-    "review-*": allow
-    "asset-extractor": allow
-    "jimeng-asset-promptor": allow
-    "asset-style-reviewer": allow
-    "script-*": allow
-    "shot-*": allow
-    "seedance": allow
-```
+**权限**：`story-*`, `outline-*`, `review-*`, `asset-extractor`, `jimeng-asset-promptor`, `asset-style-reviewer`, `script-*`, `shot-*`, `seedance`, `video-*`
 
-### 4.2 script-visualizer（剧本可视化器）
+### script-visualizer（剧本可视化器）
 **职责**：剧本→分镜→视频提示词（独立分镜流程）
 
-**权限配置**：
+**权限**：`shot-*`, `seedance`
+
+## 4. 核心设计原则
+
+### Question 工具强制使用规范
+**所有用户选择交互必须使用 question 工具，绝对禁止用文字直接询问**
+
+**必须使用 question 的场景**：
+1. 项目创建：收集项目信息（批量询问）
+2. 项目存在确认：询问是否继续
+3. 故事线/大纲审核确认：review-director 审核后询问用户意见
+4. 资产风格确认：发现风格问题时
+5. 剧本后路径选择：继续分镜或使用 script-visualizer
+6. 分镜后确认：生成视频提示词或跳过
+
 ```yaml
-permission:
-  skill:
-    "shot-*": allow
-    "seedance": allow
+❌ 错误：agent: 请问小说是什么类型？
+✅ 正确：使用 question 工具，提供选项供用户选择
 ```
 
-## 5. Skill 依赖关系
+### 用户意见优先原则
+- 导演（review-director）审核意见仅供参考
+- **无论导演是否通过，都必须询问用户意见**
+- 用户的意见高于一切
+
+### Skill 加载原则
+- **禁止用文字假装完成任务**
+- 涉及大纲操作必须加载 `outline-creator`
+- 每个 Skill 完成后立即加载 `review-director` 审核
+- 用户提出修改意见后立即加载相应 Skill
+
+### 文件保存规则
+- **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
+- **不保留版本号**：不创建备份文件
+- **用户可通过 Git 回滚**：依赖版本控制
+
+## 5. 数据文件路径
+
+| 文件 | 路径 | 格式 | 说明 |
+|------|------|------|------|
+| project.json | `{项目名}/00_metadata/` | JSON | 项目元数据 |
+| storyline.md | `{项目名}/02_storyline/` | Markdown | 故事线 |
+| outline.json | `{项目名}/03_outline/` | JSON | 大纲数据 |
+| assets.json | `{项目名}/04_assets/` | JSON | 资产清单 |
+| characters.json | `{项目名}/04_assets/` | JSON | 角色提示词 |
+| props.json | `{项目名}/04_assets/` | JSON | 道具提示词 |
+| scenes.json | `{项目名}/04_assets/` | JSON | 场景提示词 |
+| script.json | `{项目名}/05_script/` | JSON | 剧本数据 |
+| storyboard.json | `{项目名}/06_storyboard/` | JSON | 分镜数据 |
+
+详见 [FILE_FORMATS.md](./FILE_FORMATS.md) 了解完整数据格式规范。
+
+## 6. 错误处理原则
+
+每个 Skill 应：
+1. 检查输入文件是否存在
+2. 验证 JSON 格式和必填字段
+3. 捕获异常并提供清晰错误信息
+4. 不静默失败，明确告知用户问题
+
+**常见错误处理**：
+- 文件不存在 → 提示先执行前置步骤
+- JSON 解析失败 → 显示错误位置和原因
+- 缺少必填字段 → 列出缺失字段和修复建议
+- 风格冲突 → 指出冲突元素和修改建议
+
+## 7. Skill 依赖关系
 
 ```
 novel-adapter
@@ -177,113 +176,20 @@ novel-adapter
     └─→ seedance（生成 video_prompt）
 ```
 
-## 6. 错误处理原则
+## 8. 扩展与修改
 
-### 6.1 通用错误处理策略
-
-**文件不存在**：
-- 检查路径是否正确
-- 提示用户先执行前置步骤
-- 示例：`assets.json` 不存在 → 提示"请先运行 asset-extractor"
-
-**JSON 解析失败**：
-- 显示错误位置和原因
-- 建议用户检查文件格式
-- 示例：`JSON 解析失败，第 3 行第 5 列，缺少逗号`
-
-**缺少必填字段**：
-- 列出缺失字段
-- 提供修复建议
-- 示例：`project.json 缺少 media_type 字段`
-
-**风格冲突**：
-- 指出冲突元素
-- 提供修改建议
-- 示例：`检测到现代元素"连衣裙"与 art_style="古代" 冲突`
-
-### 6.2 Skill 级错误处理
-
-每个 Skill 应：
-1. 检查输入文件是否存在
-2. 验证 JSON 格式和必填字段
-3. 捕获异常并提供清晰错误信息
-4. 不静默失败，明确告知用户问题
-
-## 7. 核心设计原则
-
-### 7.1 Question 工具强制使用规范
-**所有用户选择交互必须使用 question 工具，绝对禁止用文字直接询问**
-
-**必须使用 question 的场景**：
-1. 项目创建：收集项目信息（批量询问）
-2. 项目存在确认：询问是否继续
-3. 故事线审核确认：review-director 审核后
-4. 大纲审核确认：review-director 审核后
-5. 资产风格确认：发现风格问题时
-6. 剧本后路径选择：继续分镜或使用 script-visualizer
-7. 分镜后确认：生成视频提示词或跳过
-
-**错误示例 vs 正确示例**：
-```yaml
-❌ 错误：用文字直接询问
-agent: 请问小说是什么类型？
-
-✅ 正确：使用 question 工具
-question:
-  - question: "请问小说是什么类型？"
-  - header: "小说类型"
-  - options: ["玄幻", "科幻", "言情", ...]
-```
-
-### 7.2 用户意见优先原则
-- 导演（review-director）审核意见仅供参考
-- **无论导演是否通过，都必须询问用户意见**
-- 用户可以采纳、部分采纳或完全忽略导演建议
-- 用户的意见高于一切
-
-### 7.3 Skill 加载原则
-- **禁止用文字假装完成任务**
-- 涉及大纲操作必须加载 `outline-creator`
-- 每个 Skill 完成后立即加载 `review-director` 审核
-- 用户提出修改意见后立即加载相应 Skill
-
-### 7.4 文件保存规则
-- **覆盖模式**：所有文件使用覆盖模式，直接覆盖原文件
-- **不保留版本号**：不创建备份文件
-- **用户可通过 Git 回滚**：依赖版本控制
-
-## 8. 数据文件格式
-
-### 8.1 核心数据文件
-| 文件 | 路径 | 格式 | 说明 |
-|------|------|------|------|
-| project.json | `{项目名}/00_metadata/` | JSON | 项目元数据 |
-| storyline.md | `{项目名}/02_storyline/` | Markdown | 故事线 |
-| outline.json | `{项目名}/03_outline/` | JSON | 大纲数据 |
-| assets.json | `{项目名}/04_assets/` | JSON | 资产清单（去重后） |
-| characters.json | `{项目名}/04_assets/` | JSON | 角色提示词（支持多版本） |
-| props.json | `{项目名}/04_assets/` | JSON | 道具提示词 |
-| scenes.json | `{项目名}/04_assets/` | JSON | 场景提示词 |
-| script.json | `{项目名}/05_script/` | JSON | 剧本数据 |
-| storyboard.json | `{项目名}/06_storyboard/` | JSON | 分镜数据（Seedance 2.0 模式） |
-| storyboard_smart.json | `{项目名}/06_storyboard/` | JSON | 分镜数据（智能多帧模式） |
-
-详见 [FILE_FORMATS.md](./FILE_FORMATS.md) 了解完整数据格式规范。
-
-## 9. 扩展与修改
-
-### 9.1 添加新 Skill
+### 添加新 Skill
 1. 在 `.opencode/skills/` 目录创建新文件夹
 2. 创建 `SKILL.md` 文件并添加 frontmatter
 3. 在对应 Agent 的 `permission` 中添加权限
 4. 更新 `ARCHITECTURE.md` 依赖关系图
 
-### 9.2 修改现有 Skill
+### 修改现有 Skill
 1. 直接编辑 `SKILL.md` 文件
 2. 更新 frontmatter 或内容
 3. 保存后自动生效（无需重启）
 
-## 10. 参考文档
+## 9. 参考文档
 
 - [OpenCode Agents 文档](https://opencode.ai/docs/zh-cn/agents/)
 - [OpenCode Skills 文档](https://opencode.ai/docs/zh-cn/skills/)
@@ -291,7 +197,7 @@ question:
 - [ARCHITECTURE.md](./ARCHITECTURE.md) - 架构设计
 - [FILE_FORMATS.md](./FILE_FORMATS.md) - 数据格式
 
-## 11. 版本信息
+## 10. 版本信息
 
 **版本**: 2.0.0
 **更新日期**: 2026-02-27
