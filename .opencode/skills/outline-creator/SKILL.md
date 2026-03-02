@@ -489,6 +489,81 @@ interface Episode {
 
 ---
 
+# 追加模式（增量更新）
+
+**触发条件**：taskDescription 包含"模式：追加模式"
+
+**处理流程**：
+
+1. **提取参数**
+   - 从 taskDescription 中提取章节范围（from_chapter, to_chapter）
+   - 示例：from_chapter=51, to_chapter=60
+
+2. **读取已有大纲**
+   ```
+   Read({项目名}/03_outline/outline.json)
+   ```
+   - 获取现有集数：`existing_episodes = outline.episodes.length`
+   - 获取新集数起始编号：`new_episode_index = existing_episodes + 1`
+   - 获取最后一集的 chapterRange，确保连续性
+   - 示例：existing_episodes=10, new_episode_index=11
+
+3. **读取新章节**
+   ```
+   Read: chapter_{from_chapter}.txt ~ chapter_{to_chapter}.txt
+   ```
+   - 仅读取指定范围的新章节
+
+4. **规划新集数**
+   - 根据新章节数量自动判断集数（每集2-5章）
+   - 考虑故事节奏：
+     * 情节密集：每集2-3章
+     * 情节舒缓：每集4-5章
+   - 确保新集数编号连续（episode_11, episode_12...）
+   - 示例：10章 → 规划为3集
+
+5. **生成新集数大纲**
+   - 为每集生成完整的字段：
+     - episodeIndex: 11, 12, 13...
+     - title: 集标题（8字内）
+     - chapterRange: [51, 52], [53, 54]...
+     - scenes: 场景列表（完整描述）
+     - characters: 角色列表（完整描述）
+     - props: 道具列表（完整描述）
+     - coreConflict: 核心矛盾
+     - outline: 剧情主干（100-300字）
+     - openingHook: 开场钩子
+     - keyEvents: 关键事件数组（4个元素）
+     - emotionalCurve: 情绪曲线
+     - visualHighlights: 视觉高光数组
+     - endingHook: 结尾悬念
+     - classicQuotes: 金句数组
+
+6. **追加到 outline.json**
+   ```
+   读取 outline 数据结构：
+   {
+     "project_name": "...",
+     "total_episodes": 10,
+     "episodes": [episode_1, ..., episode_10]
+   }
+   
+   追加新集数：
+   {
+     "total_episodes": 15,
+     "episodes": [episode_1, ..., episode_10, episode_11, ..., episode_15]
+   }
+   
+   Write({项目名}/03_outline/outline.json, 更新后的JSON)
+   ```
+
+7. **简短汇报**
+   ```
+   ✅ 已生成{新集数}集大纲（第{new_episode_index}-{last_episode_index}集）
+   ```
+
+---
+
 # 禁忌清单
 
 1. ❌ 生成大纲后不使用Write工具保存

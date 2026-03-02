@@ -91,6 +91,94 @@ metadata:
 - 所有文件使用覆盖模式，直接覆盖原文件，不保留版本号
 - 资产清单保存路径：`{项目名}/04_assets/assets.json`
 
+---
+
+## 增量模式（增量更新）
+
+**触发条件**：taskDescription 包含"模式：增量模式"
+
+**核心原则**：
+- **已有资产**：仅更新 appearances 数组，不修改 description
+- **新资产**：生成新的资产ID和完整描述
+
+**处理流程**：
+
+1. **读取已有资产**
+   ```
+   Read({项目名}/04_assets/assets.json)
+   ```
+   - 提取现有资产列表（characters, props, scenes）
+   - 获取现有最大ID：
+     * max_char_id = char_XXX（例如：char_050）
+     * max_prop_id = prop_XXX（例如：prop_030）
+     * max_scene_id = scene_XXX（例如：scene_020）
+
+2. **读取大纲（包含新集数）**
+   ```
+   Read({项目名}/03_outline/outline.json)
+   ```
+   - 识别新集数：episodeIndex > 旧集数
+   - 仅从新集数中提取资产
+
+3. **提取新资产**
+   - 遍历新集数的 episodes 数组
+   - 提取每集的 characters, props, scenes
+
+4. **智能去重合并**
+   
+   对每个新资产：
+   
+   **情况A：资产已存在**
+   
+   - 在现有资产中查找同名资产（name 完全匹配）
+   - 如果找到：
+     ```
+     更新字段：
+     - appearances: 追加新集数到数组
+       示例：[1,2,3,4,5] → [1,2,3,4,5,11,12,13]
+     - last_appearance: 更新为最新集数
+       示例：5 → 13
+     - total_appearances: 更新总数
+       示例：5 → 8
+     - first_appearance: 保持不变
+     - description: **保持不变，不修改**
+     - importance: 保持不变
+     - tags: 保持不变
+     ```
+   
+   **情况B：资产不存在**
+   
+   ```
+   生成新资产：
+   - id: 递增新ID
+     * char_051, prop_031, scene_021...
+   - name: 资产名称
+   - aliases: []（初始为空，后续可补充）
+   - description: 从大纲中提取的描述
+   - appearances: [新集数列表]
+   - first_appearance: 首次出现的集数
+   - last_appearance: 最后出现的集数
+   - total_appearances: 出现次数
+   - importance: 根据出现频率判断（主角/配角/路人）
+   - tags: []（初始为空）
+   ```
+
+5. **保存到 assets.json**
+   ```
+   Write({项目名}/04_assets/assets.json, 更新后的JSON)
+   ```
+   - 覆盖保存（包含旧资产 + 新资产 + 更新后的统计）
+
+6. **简短汇报**
+   ```
+   ✅ 资产更新完成！
+   - 总角色：{total_characters}个（新增{new_characters}个）
+   - 总道具：{total_props}个（新增{new_props}个）
+   - 总场景：{total_scenes}个（新增{new_scenes}个）
+   ```
+
+---
+
 ## 输出格式
 
 ```json

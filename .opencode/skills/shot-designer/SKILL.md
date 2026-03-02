@@ -203,8 +203,80 @@ metadata:
     Write({项目名}/06_storyboard/storyboard.json, json_string)
 
  9. **简短汇报**："✅ 已生成X个镜头的分镜基础信息（JSON）"
-     **不要重复展示完整分镜**
+      **不要重复展示完整分镜**
 ```
+
+---
+
+### 场景二：追加模式（增量更新）
+
+**触发条件**：taskDescription 包含"模式：追加模式"
+
+**处理流程**：
+
+1. **提取参数**
+   - 从 taskDescription 中提取新集数范围（例如：episode_11 ~ episode_15）
+
+2. **读取已有分镜**
+   ```
+   Read({项目名}/06_storyboard/storyboard.json)
+   ```
+   - 获取现有镜头总数：existing_shot_count
+   - 获取现有总时长：existing_duration
+   - 获取现有最大 shot_id
+   - 示例：existing_shot_count=120, existing_duration="360秒"
+
+3. **读取新集数剧本**
+   ```
+   Read({项目名}/07_output/剧本可读.md)
+   ```
+   - 仅提取新集数的剧本内容
+   - 分析每集剧本长度
+
+4. **生成新集数分镜**
+   - 分析每集剧本长度，判断镜头数量
+   - 为每个镜头生成：
+     * shot_id: 继续递增（如旧最大是120，新从121开始）
+     * time_range: 继续累计时间（如旧最大是360秒，新从361秒开始）
+     * duration: 本镜头时长（根据内容自动分配）
+     * scene, action, image_prompt, video_prompt
+     * camera, lighting, assets, dialogue, style_notes
+
+5. **追加到 storyboard.json**
+   ```
+   读取 storyboard 数据结构：
+   {
+     "project_name": "...",
+     "episode_index": 10,
+     "shot_count": 120,
+     "total_duration": "360秒",
+     "shots": [shot_1, ..., shot_120]
+   }
+   
+   追加新镜头：
+   {
+     "episode_index": 15,
+     "shot_count": 180,
+     "total_duration": "540秒",
+     "shots": [shot_1, ..., shot_120, shot_121, ..., shot_180]
+   }
+   
+   Write({项目名}/06_storyboard/storyboard.json, 更新后的JSON)
+   ```
+
+6. **生成分镜可读版**
+   ```
+   Read({项目名}/06_storyboard/storyboard_readable.md)（如果存在）
+   追加新集数分镜内容
+   Write({项目名}/06_storyboard/storyboard_readable.md, 完整内容)
+   ```
+
+7. **简短汇报**
+   ```
+   ✅ 已生成{新集数}集分镜
+   - 新增镜头：{新镜头数}个
+   - 总时长：{总时长}
+   ```
 
 ---
 

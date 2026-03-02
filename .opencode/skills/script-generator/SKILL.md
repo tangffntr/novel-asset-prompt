@@ -97,9 +97,90 @@ metadata:
  6. 更新可读版
     Write({项目名}/07_output/剧本可读.md, readable_content)
 
-7. **简短汇报**："✅ 已修改第X集剧本"
-   **不要重复展示内容**
+ 7. **简短汇报**："✅ 已修改第X集剧本"
+    **不要重复展示内容**
 ```
+
+---
+
+### 场景三：追加模式（增量更新）
+
+**触发条件**：taskDescription 包含"模式：追加模式"
+
+**处理流程**：
+
+1. **提取参数**
+   - 从 taskDescription 中提取新集数范围（例如：episode_11 ~ episode_15）
+
+2. **读取已有剧本**
+   ```
+   Read({项目名}/05_script/script.json)
+   ```
+   - 获取现有集数：total_episodes
+   - 获取现有剧本结构
+
+3. **读取更新后的大纲**
+   ```
+   Read({项目名}/03_outline/outline.json)
+   ```
+   - 仅提取新集数的数据（episode_11, episode_12...）
+   - 确保新集数编号连续
+
+4. **生成新集数剧本**
+   - 为每集生成分镜符号格式剧本
+   - 严格按照大纲的 outline、keyEvents、scenes、characters、props
+   - 确保与新集数的资产信息一致
+   - 使用正确的分镜符号：
+     * `※`: 场景名称
+     * `$`: 出场人物
+     * `△`: 镜头描述
+     * `【环境音/音效/BGM/转场/黑屏/字幕】`
+     * `角色名（表演指导）：台词内容`
+
+5. **追加到 script.json**
+   ```
+   读取 script 数据结构：
+   {
+     "project_name": "...",
+     "total_episodes": 10,
+     "script": {
+       "episode_1": {...},
+       ...,
+       "episode_10": {...}
+     }
+   }
+   
+   追加新集数剧本：
+   {
+     "total_episodes": 15,
+     "script": {
+       "episode_1": {...},
+       ...,
+       "episode_10": {...},
+       "episode_11": {
+         "episode_index": 11,
+         "title": "...",
+         "content": "..."
+       },
+       ...,
+       "episode_15": {...}
+     }
+   }
+   
+   Write({项目名}/05_script/script.json, 更新后的JSON)
+   ```
+
+6. **追加到剧本可读.md**
+   ```
+   Read({项目名}/07_output/剧本可读.md)
+   追加新集数内容（使用相同的格式）
+   Write({项目名}/07_output/剧本可读.md, 完整内容)
+   ```
+
+7. **简短汇报**
+   ```
+   ✅ 已生成{新集数}集剧本（第{新集数起始}-{新集数结束}集）
+   ```
 
 ---
 
