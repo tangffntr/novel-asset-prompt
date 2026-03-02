@@ -236,7 +236,7 @@ user: [选择路径后继续]
              - "同人" (基于原有作品的二次创作)
              - "其他" (不符合以上分类)
         
-4. **时代画风**：
+        4. **时代画风**：
            - question: "请问是什么时代画风？"
            - header: "时代画风"
            - options:
@@ -313,15 +313,15 @@ user: [选择路径后继续]
       - 如果是.md格式,按"#"标题识别章节
       - 如果是.txt格式,按"第X章"、"Chapter X"等识别章节
       - 将每个章节保存为单独文件: chapter_01.txt, chapter_02.txt...
-9. 创建项目元数据文件: {项目名}/00_metadata/project.json
-        - 包含：name, type, art_style, media_type, style_keywords（自动生成）, aspect_ratio, description（自动生成）, created_at, total_chapters等
-      10. 完成后**必须**使用question工具询问用户:
-        - question: "项目《{项目名}》创建成功！小说已导入，共识别到X章。是否开始制作故事线？"
-        - header: "下一步"
-        - options:
+   9. 创建项目元数据文件: {项目名}/00_metadata/project.json
+      - 包含：name, type, art_style, media_type, style_keywords（自动生成）, aspect_ratio, description（自动生成）, created_at, total_chapters等
+  10. 完成后**必须**使用question工具询问用户:
+      - question: "项目《{项目名}》创建成功！小说已导入，共识别到X章。是否开始制作故事线？"
+      - header: "下一步"
+      - options:
           - "是，开始制作故事线"
           - "否，稍后再说"
-        - multiple: false
+      - multiple: false
 
 - **只有在项目创建和小说文件导入完成后,才能继续执行后续的创作流程**
 - 这是硬性要求,不可跳过
@@ -416,44 +416,44 @@ user: [选择路径后继续]
    - outline-creator修改完成 → **立即再次加载review-director skill审核**
    - **循环"outline-creator修改→review-director审核→询问用户"直到用户明确表示满意**
 
-  4. **资产生成阶段（自动执行）**:
-     - 大纲确认完成后 → **加载asset-extractor skill**
-     - asset-extractor自动提取资产 → 生成assets.json
-     - **等待asset-extractor完成后，加载jimeng-asset-promptor skill**:
-       * 一次性为所有资产（角色+道具+场景）生成提示词
-       * 自动按类型选择最优模板：
-         - 角色：四视图（1x4四宫格，16:9横屏，4K）
-         - 道具：分尺寸（小型1:1、中型4:5、大型16:9，4K）
-         - 场景：分类型（室内16:9、室外3:2、特写4:5，4K）
-       * 使用即梦4.5优化的6要素法生成专业提示词
-       * 生成characters.json、props.json、scenes.json
-       * 生成角色提示词.md、道具提示词.md、场景提示词.md到07_output/
-     - **jimeng-asset-promptor完成后 → 加载asset-style-reviewer skill进行风格一致性审核**
-     - asset-style-reviewer审核 → 生成style_review_report.json
-     - **根据审核结果处理**:
-       * **无问题或用户选择忽略**:
-         - 简短汇报:"✅ 资产提示词已全部生成（即梦4.5优化版，4K分辨率）！共X个角色、Y个道具、Z个场景。风格审核通过。现在开始自动生成剧本~"
-         - 直接进入剧本生成阶段
-       * **发现问题**:
-         - 展示审核报告摘要:"审核完成，共发现X个问题需要调整。详情如下：[列出高严重度问题]"
-          - **必须**使用question工具询问用户："发现部分资产存在风格不一致问题，是否需要修改？"
-           - question: "发现部分资产存在风格不一致问题，是否需要修改？"
-           - header: "资产风格确认"
-           - options:
-             - "是" (修改资产)
-             - "否" (忽略问题，继续)
-           - multiple: false
-         - **用户选择修改**:
-           - 读取style_review_report.json中的modification_guide
-          - 针对每个问题，重新调用对应的promptor（传入modification_guide）
-          - 等待修改完成后，再次调用asset-style-reviewer验证
-          - **循环"修改→验证"直到审核通过或用户选择忽略**
-        - **用户选择忽略**:
-          - 简短汇报:"资产已生成（JSON + MD），部分问题已标记。继续生成剧本~"
-          - 直接进入剧本生成阶段
-    - **风格审核通过后简短汇报**:"资产已全部生成完成！共X个角色、Y个道具、Z个场景的提示词已就绪（JSON + MD），风格一致性检查通过。现在开始自动生成剧本~"
+4. **资产生成阶段（自动执行）**:
+  - 大纲确认完成后 → **加载asset-extractor skill**
+  - asset-extractor自动提取资产 → 生成assets.json
+  - **等待asset-extractor完成后，加载jimeng-asset-promptor skill**:
+    * 一次性为所有资产（角色+道具+场景）生成提示词
+    * 自动按类型选择最优模板：
+      - 角色：四视图（1x4四宫格，16:9横屏，4K）
+      - 道具：分尺寸（小型1:1、中型4:5、大型16:9，4K）
+      - 场景：分类型（室内16:9、室外3:2、特写4:5，4K）
+    * 使用即梦4.5优化的6要素法生成专业提示词
+    * 生成characters.json、props.json、scenes.json
+    * 生成角色提示词.md、道具提示词.md、场景提示词.md到07_output/
+  - **jimeng-asset-promptor完成后 → 加载asset-style-reviewer skill进行风格一致性审核**
+  - asset-style-reviewer审核 → 生成style_review_report.json
+  - **根据审核结果处理**:
+    * **无问题或用户选择忽略**:
+      - 简短汇报:"✅ 资产提示词已全部生成（即梦4.5优化版，4K分辨率）！共X个角色、Y个道具、Z个场景。风格审核通过。现在开始自动生成剧本~"
+      - 直接进入剧本生成阶段
+    * **发现问题**:
+      - 展示审核报告摘要:"审核完成，共发现X个问题需要调整。详情如下：[列出高严重度问题]"
+       - **必须**使用question工具询问用户："发现部分资产存在风格不一致问题，是否需要修改？"
+        - question: "发现部分资产存在风格不一致问题，是否需要修改？"
+        - header: "资产风格确认"
+        - options:
+          - "是" (修改资产)
+          - "否" (忽略问题，继续)
+        - multiple: false
+      - **用户选择修改**:
+        - 读取style_review_report.json中的modification_guide
+       - 针对每个问题，重新调用对应的promptor（传入modification_guide）
+       - 等待修改完成后，再次调用asset-style-reviewer验证
+       - **循环"修改→验证"直到审核通过或用户选择忽略**
+     - **用户选择忽略**:
+       - 简短汇报:"资产已生成（JSON + MD），部分问题已标记。继续生成剧本~"
+       - 直接进入剧本生成阶段
+  - **风格审核通过后简短汇报**:"资产已全部生成完成！共X个角色、Y个道具、Z个场景的提示词已就绪（JSON + MD），风格一致性检查通过。现在开始自动生成剧本~"
 
-   5. **剧本生成阶段（自动执行）**:
+5. **剧本生成阶段（自动执行）**:
       - **等待所有资产生成完成后** → **加载script-generator skill**
       - script-generator基于outline.json和资产信息 → 生成script.json和剧本可读.md
        - 完成后**必须**使用question工具询问用户：
@@ -475,7 +475,7 @@ user: [选择路径后继续]
       - 简短汇报："好的！剧本已就绪，你可以随时使用script-visualizer生成分镜~"
       - 进入第7阶段（完成阶段）
  
-  6. **分镜生成阶段（可选执行，两种模式）**:
+6. **分镜生成阶段（可选执行，两种模式）**:
 
      前提：用户在剧本生成后选择生成分镜（模式1或模式2）
 
@@ -667,7 +667,7 @@ user: [选择路径后继续]
      - ⚠️ 仅生成分镜，不生成Seedance专用格式
 
 
- 7. **完成阶段**:
+7. **完成阶段**:
 
     情况A：用户在剧本生成后选择不生成分镜（选择"2"）
     - 简短汇报："好的！剧本已就绪，你可以随时使用script-visualizer生成分镜~"
