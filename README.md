@@ -14,9 +14,8 @@
 
 ## 🏗️ 架构设计
 
-### 主 Agents（2 个）
-- **novel-adapter** - 小说适配器：负责小说→故事线→大纲→资产→剧本→分镜的完整流程
-- **script-visualizer** - 剧本可视化器：负责分镜→视频提示词的可视化流程
+### 主 Agent（1 个）
+- **novel-adapter** - 小说适配器：负责小说→故事线→大纲→资产→剧本→分镜的完整流程，支持智能进度检测和从任意阶段开始
 
 ### Skills（9 个，扁平目录结构）
 
@@ -41,8 +40,7 @@
 ```
 .opencode/
 ├── agents/                          # Agent 配置
-│   ├── novel-adapter.md            # 小说适配器
-│   └── script-visualizer.md        # 剧本可视化器
+│   └── novel-adapter.md            # 小说适配器（支持智能进度检测）
 │
 └── skills/                          # Skill 配置（扁平结构）
     ├── story-narrator/SKILL.md
@@ -57,28 +55,6 @@
 ```
 
 **注意**：由于 OpenCode 的技能路径约束，所有 skill 必须平铺在 `skills/` 目录下，不支持子目录分类。
-.opencode/
-├── agents/                          # 主Agent配置
-│   ├── novel-adapter.md            # 小说适配器
-│   └── script-visualizer.md        # 剧本可视化器
-│
-└── skills/                          # Skill配置
-    ├── core/                        # 核心角色技能
-    │   ├── story-narrator/SKILL.md
-    │   ├── outline-creator/SKILL.md
-    │   ├── review-director/SKILL.md
-    │   ├── segment-divider/SKILL.md
-    │   └── shot-designer/SKILL.md
-    │
-    └── utils/                       # 工具型技能
-        ├── asset-extractor/SKILL.md
-        ├── asset-promptors/         # 资产提示词生成（子目录）
-        │   ├── role-asset-promptor/SKILL.md
-        │   ├── tool-asset-promptor/SKILL.md
-        │   └── scene-asset-promptor/SKILL.md
-        ├── script-generator/SKILL.md
-        └── video-promptor/SKILL.md  # 预留
-```
 
 ### 项目文件生成结构
 ```
@@ -179,18 +155,21 @@ opencode
 ### 2. 剧本→分镜流程
 
 ```bash
-# 切换到script-visualizer (使用Tab键)
+# 启动OpenCode
+opencode
 
-# 发起请求
+# 切换到novel-adapter (使用Tab键)
+
+# 如果已有剧本，可以从分镜阶段开始
 请根据剧本生成分镜
 ```
 
-**script-visualizer自动协调**：
-1. 询问选择片段
-2. 加载segment-divider → 划分片段
-3. 询问宫格数量（默认4宫格）
+**novel-adapter自动协调**：
+1. 智能检测项目进度
+2. 询问从哪个阶段开始
+3. 选择"从分镜阶段开始"
 4. 加载shot-designer → 生成分镜提示词
-5. 询问是否生成分镜图
+5. 加载seedance → 生成视频提示词
 
 ## 🎨 核心特性
 
@@ -199,8 +178,7 @@ opencode
 - 清晰表达专业角色职责
 
 ### ✅ 完整业务流程
-- novel-adapter：小说→故事线→大纲→资产
-- script-visualizer：剧本→片段→分镜→图片
+- novel-adapter：小说→故事线→大纲→资产→剧本→分镜（支持从任意阶段开始）
 
 ### ✅ 高度可复用
 - Skills可在不同Agent间复用

@@ -10,15 +10,15 @@
 
 本项目采用 **主 Agent + Sub-Skill** 的混合架构：
 
-- **2 个主 Agent**：负责用户交互和流程协调
+- **1 个主 Agent**：负责用户交互和流程协调
 - **9 个 Skills**：提供专业领域能力
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                     用户交互层                                │
 ├─────────────────────────────────────────────────────────────┤
-│  novel-adapter        │  script-visualizer                  │
-│  (小说适配器)          │  (剧本可视化器)                       │
+│  novel-adapter                                              │
+│  (小说适配器 - 支持智能进度检测)                                │
 ├─────────────────────────────────────────────────────────────┤
 │                     Skills 层（扁平结构）                      │
 │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐      │
@@ -60,16 +60,6 @@ novel-adapter
 │
 └─→ shot-designer ─────────→ storyboard.json
      └─→ seedance（生成 video_prompt）
-```
-
-### script-visualizer 工作流
-
-```
-script-visualizer
-│
-├─→ shot-designer ─────────→ storyboard.json
-│
-└─→ seedance ──────────────→ video_prompt.md
 ```
 
 ---
@@ -244,7 +234,7 @@ video_prompt.md（07_output/）
 
 1. 在 `skills/` 目录创建新文件夹
 2. 定义 SKILL.md 和 frontmatter
-3. 在 novel-adapter.md 或 script-visualizer.md 中添加权限
+3. 在 novel-adapter.md 中添加权限
 4. 更新 ARCHITECTURE.md 依赖关系图
 
 ### 添加新平台支持

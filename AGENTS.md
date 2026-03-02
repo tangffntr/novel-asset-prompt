@@ -89,12 +89,13 @@ metadata:
 ### novel-adapter（小说适配器）
 **职责**：小说→故事线→大纲→资产→剧本→分镜（完整流程）
 
+**新增功能**：
+- 智能进度检测：自动检测项目当前进度
+- 从任意阶段开始：用户可选择从故事线/大纲/资产/剧本/分镜阶段开始
+- 文件完整性校验：检查前置文件是否存在
+- 自动备份：从头开始时自动备份旧项目
+
 **权限**：`story-*`, `outline-*`, `review-*`, `asset-extractor`, `jimeng-asset-promptor`, `asset-style-reviewer`, `script-*`, `shot-*`, `seedance`, `video-*`
-
-### script-visualizer（剧本可视化器）
-**职责**：剧本→分镜→视频提示词（独立分镜流程）
-
-**权限**：`shot-*`, `seedance`
 
 ## 4. 核心设计原则
 
@@ -106,7 +107,7 @@ metadata:
 2. 项目存在确认：询问是否继续
 3. 故事线/大纲审核确认：review-director 审核后询问用户意见
 4. 资产风格确认：发现风格问题时
-5. 剧本后路径选择：继续分镜或使用 script-visualizer
+5. 剧本后路径选择：继续分镜或稍后生成
 6. 分镜后确认：生成视频提示词或跳过
 
 ```yaml
